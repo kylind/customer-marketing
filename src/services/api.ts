@@ -6,6 +6,40 @@ import { ProductA, ProductB } from '@/types';
  * 数据写入服务方法，以console.log记录日志即可
  */
 
+// 根据客户ID获取产品A列表（模拟：不同客户关联不同产品）
+const getProductAListByCustomerId = (customerId: number): ProductA[] => {
+  // 模拟：不同客户关联不同资管计划
+  const customerProducts: Record<number, ProductA[]> = {
+    1: [
+      { id: 1, name: '资管计划A001', productRatio: '固收类60%、权益类40%', investmentCount: 2 },
+      { id: 2, name: '资管计划A002', productRatio: '混合类100%', investmentCount: 1 }
+    ],
+    2: [
+      { id: 3, name: '资管计划B001', productRatio: '固收类80%', investmentCount: 1 }
+    ]
+  };
+  return customerProducts[customerId] || [];
+};
+
+// 根据客户ID和产品A ID获取产品B列表
+const getProductBListByCustomerId = (customerId: number, productAId?: number): ProductB[] => {
+  const customerProductsB: Record<number, ProductB[]> = {
+    1: [
+      { id: 1, productAId: 1, productName: '理财产品001', department: '市场部', managerName: '张三', productType: '固收类', operationMode: '封闭型/12个月', totalScale: 10.5, benchmark: '4.5%', riskLevel: 'R2', allocationRatio: 30 },
+      { id: 2, productAId: 1, productName: '理财产品002', department: '投行部', managerName: '李四', productType: '权益类', operationMode: '开放型/6个月', totalScale: 5.2, benchmark: '6.0%', riskLevel: 'R3', allocationRatio: 25 },
+      { id: 3, productAId: 2, productName: '理财产品003', department: '私行部', managerName: '王五', productType: '混合类', operationMode: '封闭型/24个月', totalScale: 8.0, benchmark: '5.0%', riskLevel: 'R3', allocationRatio: 40 }
+    ],
+    2: [
+      { id: 4, productAId: 3, productName: '理财产品004', department: '私行部', managerName: '赵六', productType: '固收类', operationMode: '封闭型/18个月', totalScale: 15.0, benchmark: '4.2%', riskLevel: 'R2', allocationRatio: 50 }
+    ]
+  };
+  const list = customerProductsB[customerId] || [];
+  if (productAId) {
+    return list.filter(item => item.productAId === productAId);
+  }
+  return list;
+};
+
 // 表格A初始数据：已合作产品列表
 const mockProductAList: ProductA[] = [
   { id: 1, name: '资管计划A001', productRatio: '', investmentCount: 0 },
@@ -21,6 +55,20 @@ const mockProductBList: ProductB[] = [
 
 // 产品列表服务对象
 const productService = {
+  /**
+   * 根据客户ID获取已合作产品列表
+   */
+  getProductAListByCustomerId(customerId: number): ProductA[] {
+    return getProductAListByCustomerId(customerId);
+  },
+
+  /**
+   * 根据客户ID和产品A ID获取客户理财产品列表
+   */
+  getProductBListByCustomerId(customerId: number, productAId?: number): ProductB[] {
+    return getProductBListByCustomerId(customerId, productAId);
+  },
+
   /**
    * 获取已合作产品列表
    */

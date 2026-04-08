@@ -170,8 +170,10 @@ export default class EditableTable extends Vue {
 
 .custom-table th,
 .custom-table td {
-  padding: 8px;
+  padding: 0 5px;
   border: 1px solid #ddd;
+  height: 30px;
+  vertical-align: middle;
 }
 
 .custom-table th {
@@ -212,11 +214,13 @@ export default class EditableTable extends Vue {
 .cell-input,
 .cell-select {
   width: 100%;
-  padding: 4px 8px;
+  padding: 0 5px;
   border: 1px solid #dcdfe6;
   border-radius: 4px;
   font-size: 12px;
   box-sizing: border-box;
+  height: 24px;
+  line-height: 24px;
 }
 
 .cell-input:focus,

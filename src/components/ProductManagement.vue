@@ -68,14 +68,14 @@
 </template>
 
 <script lang="ts">
-import { Vue, Component, Ref } from 'vue-property-decorator';
+import { Vue, Component, Ref, Watch, Prop } from 'vue-property-decorator';
 import { Button, ButtonGroup, Select, Option, Message } from 'element-ui';
 import EditableTable from '@/components/EditableTable.vue';
 import productService from '@/services/api';
 import { ProductA, ProductB } from '@/types';
 
 @Component({
-  name: 'product-management',
+  name: 'ProductManagement',
   components: {
     elButton: Button,
     elButtonGroup: ButtonGroup,
@@ -85,6 +85,10 @@ import { ProductA, ProductB } from '@/types';
   }
 })
 export default class ProductManagement extends Vue {
+  // Props
+  @Prop({ default: null })
+  customerId!: number | null;
+
   // 表格A数据
   productAList: ProductA[] = [];
 
@@ -133,18 +137,22 @@ export default class ProductManagement extends Vue {
   @Ref() readonly tableB!: EditableTable;
 
   /**
-   * 组件创建时加载数据
+   * 监听 customerId 变化重新加载数据
    */
-  created(): void {
-    this.loadData();
+  @Watch('customerId', { immediate: true })
+  onCustomerIdChange(): void {
+    if (this.customerId) {
+      this.loadData();
+    }
   }
 
   /**
    * 加载数据
    */
   loadData(): void {
-    // 加载产品A列表
-    this.productAList = productService.getProductAList();
+    if (!this.customerId) return;
+    // 根据客户ID加载产品A列表
+    this.productAList = productService.getProductAListByCustomerId(this.customerId);
     // 默认选择第一个产品
     if (this.productAList.length > 0 && !this.selectedProductAId) {
       this.selectedProductAId = this.productAList[0].id;
@@ -157,8 +165,8 @@ export default class ProductManagement extends Vue {
    * 加载产品B列表
    */
   loadProductBList(): void {
-    if (this.selectedProductAId) {
-      this.productBList = productService.getProductBList(this.selectedProductAId);
+    if (this.selectedProductAId && this.customerId) {
+      this.productBList = productService.getProductBListByCustomerId(this.customerId, this.selectedProductAId);
     } else {
       this.productBList = [];
     }
@@ -325,7 +333,7 @@ export default class ProductManagement extends Vue {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 15px;
+  margin-bottom: 5px;
 }
 
 .section-title {
@@ -359,18 +367,18 @@ export default class ProductManagement extends Vue {
   align-items: center;
 }
 
-/deep/.el-button {
+::v-deep .el-button {
   height: 30px;
   width: fit-content;
 }
 
-/deep/.el-table {
+::v-deep .el-table {
   font-size: 12px;
 }
 
-/deep/.el-input__inner,
-/deep/.el-select__input,
-/deep/.el-input-number__inner {
+::v-deep .el-input__inner,
+::v-deep .el-select__input,
+::v-deep .el-input-number__inner {
   font-size: 12px;
 }
 </style>

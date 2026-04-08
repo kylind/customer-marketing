@@ -1,6 +1,6 @@
 import Vue from 'vue';
 import Router from 'vue-router';
-import ProductManagement from '@/views/ProductManagement.vue';
+import CustomerMarketing from '@/views/index.vue';
 
 Vue.use(Router);
 
@@ -10,8 +10,8 @@ const router = new Router({
   routes: [
     {
       path: '/',
-      name: 'ProductManagement',
-      component: ProductManagement
+      name: 'CustomerMarketing',
+      component: CustomerMarketing
     }
   ]
 });
